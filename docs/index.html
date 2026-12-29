@@ -59,14 +59,13 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;
   opacity:0;transition:opacity .8s ease;pointer-events:none}
 .slide.on{opacity:1;pointer-events:auto}
 
-/* Flyer panel: the flyer whole and as large as fits, over a blurred, darkened copy of itself. */
+/* Flyer panel: the flyer whole and as large as fits, over a blurred, darkened copy of itself.
+   The copies are baked once by pic(): live CSS blurs and blends are what a TV's browser chokes on. */
 .art{position:relative;border-radius:var(--radius);overflow:hidden;background:var(--panel);display:grid;place-items:center;min-height:0;
   border:1px solid rgba(var(--gold-rgb),.42);box-shadow:inset 0 0 0 calc(var(--u)*.9) var(--bg),inset 0 0 0 calc(var(--u)*.9 + 1px) rgba(var(--gold-rgb),.18)}
-.art .wash{position:absolute;inset:-12%;background:center/cover no-repeat;filter:blur(calc(var(--u)*5)) brightness(.42) saturate(1.15);transform:scale(1.04)}
+.art .wash{position:absolute;inset:-12%;background:center/cover no-repeat;}
 /* Sized by sizeArt() to the largest box that fits, so small source images scale up too. */
 .art img{position:relative;display:block;max-width:none;border-radius:calc(var(--radius)*.6);box-shadow:0 calc(var(--u)*2) calc(var(--u)*6) rgba(0,0,0,.55)}
-.slide.on .art .wash{animation:drift calc(var(--slide-ms)*1ms) linear forwards}
-@keyframes drift{to{transform:scale(1.12)}}
 /* No flyer: a big date card instead. */
 .art.datecard{background:linear-gradient(160deg,#1b1711,#100e0b);align-content:center;justify-items:center;gap:calc(var(--u)*1)}
 .datecard .dnum{font-family:var(--display);font-weight:300;font-size:calc(var(--u)*30);line-height:.85;color:var(--gold)}
@@ -139,21 +138,19 @@ h1{font-family:var(--display);font-weight:300;letter-spacing:.05em;margin:calc(v
   justify-content:center}
 .pk{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;background:var(--panel);border-radius:var(--radius);overflow:hidden;
   border:1px solid rgba(var(--gold-rgb),.24)}
-/* Image panel. Until the image is sorted (see look()), only the empty panel shows. Then:
+/* Image panel. Until the image is sorted (see pic()), only the empty panel shows. Then:
    .is-photo - shown whole over a blurred, darkened copy of itself;
    .is-logo  - on a solid ground matching the logo's own edge colour (set inline), so a logo that comes
              in its own box fills the panel instead of floating like a sticker;
-   .is-blend - a white-boxed logo: ivory ground, multiplied, so its white box becomes the ivory. */
+   .is-blend - a white-boxed logo: ivory ground, with the image multiplied onto ivory by pic(), so its white box disappears. */
 .pk-img{position:relative;min-height:0;background:#1c1914;overflow:hidden;transition:background-color .4s}
 .pk-img img,.pk-img .wash{opacity:0;transition:opacity .4s}
 .pk-img.is-photo img,.pk-img.is-photo .wash,.pk-img.is-logo img{opacity:1}
-.pk-img .wash{position:absolute;inset:-15%;background:center/cover no-repeat;filter:blur(calc(var(--u)*3)) brightness(.45) saturate(1.1)}
+.pk-img .wash{position:absolute;inset:-15%;background:center/cover no-repeat;}
 .pk-img img{position:absolute;inset:calc(var(--u)*2);width:calc(100% - var(--u)*4);height:calc(100% - var(--u)*4);object-fit:contain}
-.pk-img.is-photo img{filter:drop-shadow(0 calc(var(--u)*.8) calc(var(--u)*2) rgba(0,0,0,.5))}
 .pk-img.is-logo img{inset:14%;width:72%;height:72%}
 .pk-img.is-bleed img{inset:0;width:100%;height:100%}
 .pk-img.is-blend{background:var(--ivory)}
-.pk-img.is-blend img{mix-blend-mode:multiply}
 .pk-img.mono{display:grid;place-items:center;font-family:var(--display);color:var(--gold);font-size:calc(var(--u)*9)}
 .pk-body{padding:calc(var(--u)*2.4) calc(var(--u)*2.6) calc(var(--u)*2.8);display:grid;gap:calc(var(--u)*1);align-content:start;
   height:calc(var(--u)*30);overflow:hidden} /* fixed, so every image panel on a page is the same size */
@@ -175,7 +172,7 @@ footer .side>span{flex:none;white-space:nowrap}
 .rule{flex:1;height:1px;background:linear-gradient(270deg,rgba(var(--gold-rgb),.08),var(--hair))}
 .rail{flex:1;height:1px;background:linear-gradient(90deg,rgba(var(--gold-rgb),.08),var(--hair));position:relative;overflow:hidden}
 .rail i{position:absolute;inset:0;background:linear-gradient(90deg,rgba(var(--gold-rgb),.25),var(--gold));transform-origin:left;transform:scaleX(0)}
-.rail i.run{animation:fill linear forwards;animation-duration:calc(var(--slide-ms) * 1ms)}
+.rail i.run{animation:fill steps(150) forwards;animation-duration:calc(var(--slide-ms) * 1ms)}
 @keyframes fill{to{transform:scaleX(1)}}
 
 .empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:calc(var(--u)*2)}
@@ -209,7 +206,7 @@ footer .side>span{flex:none;white-space:nowrap}
   .pk-grid{grid-template-columns:1fr 1fr!important}.pk-img{aspect-ratio:1}
   .pk-name{font-size:17px}.pk-cat{font-size:10px}.pk-offer{font-size:14px}.pk-body{min-height:0;padding:12px}
 }
-@media (prefers-reduced-motion:reduce){.slide{transition:none}.slide.on .art .wash,.rail i.run{animation:none}}
+@media (prefers-reduced-motion:reduce){.slide{transition:none}.rail i.run{animation:none}}
 </style>
 
 <div class="frame" id="frame" aria-hidden="true"></div>
@@ -312,7 +309,7 @@ function slideHTML(e) {
   const when = sameDay ? `${t(s)} – ${t(en)}` : `${t(s)} · through ${fShort.format(en)}`;
   const url = e.link.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
   const art = e.image
-    ? `<div class="art"><div class="wash" style="background-image:url('${esc(e.image)}')"></div><img src="${esc(e.image)}" alt="" onload="sizeArt(this)"></div>`
+    ? `<div class="art"><div class="wash"></div><img data-pic="${esc(e.image)}" alt="" onload="sizeArt(this)"></div>`
     : `<div class="art datecard"><span class="dnum">${fDay.format(s)}</span><span class="dmon">${fMon.format(s)}</span></div>`;
   const rsvp = e.qr
     ? `<div class="rsvp"><div class="qr">${e.qr}</div><div><div class="cta">Scan to RSVP</div><div class="url">${esc(url)}</div></div></div>`
@@ -360,16 +357,59 @@ function deck(list, pages) {
 // A logo gets a ground matching its own edge, so a logo that comes in a white or black box fills the
 // panel instead of floating on it. The CDN sends Access-Control-Allow-Origin: *, so the canvas is readable;
 // if it ever isn't, the image is simply treated as a photo.
-const LOOKS = new Map();
-function look(url) {
-  if (!LOOKS.has(url)) LOOKS.set(url, new Promise((done) => {
-    const im = new Image();
-    im.crossOrigin = "anonymous";
-    im.onload = () => { try { done(classify(im)); } catch (_) { done({ mode: "is-photo" }); } };
-    im.onerror = () => done({ mode: "is-photo" });
-    im.src = url;
+//
+// Every image is also prepared here once, at the size the TV shows it, and the slides use only that copy.
+// OfficeRnD has originals up to 3300x2550 (34 MB decoded) for a panel 400px wide; drawing those, plus live
+// blurs of them, on every pass locked up the TV's browser in the middle of a fade.
+const MAX_PX = 1000, IVORY = "#ebe5d9", PICS = new Map();
+const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+const free = (c) => { c.width = c.height = 0; }; // hand the pixels back now, not whenever the browser gets round to it
+const toURL = (c, type) => new Promise((done, fail) => c.toBlob((b) => { free(c); b ? done(URL.createObjectURL(b)) : fail(new Error("toBlob")); }, type, 0.9));
+function draw(src, w, h, ground) {
+  const c = canvas(w, h), x = c.getContext("2d");
+  x.imageSmoothingQuality = "high";
+  if (ground) { x.fillStyle = ground; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = "multiply"; }
+  x.drawImage(src, 0, 0, c.width, c.height);
+  return c;
+}
+// A blurred, darkened copy: shrink to a few pixels, then grow it back in steps.
+function washOf(im) {
+  const ar = im.width / im.height;
+  let c = draw(im, 5 * Math.max(1, ar), 5 * Math.max(1, 1 / ar));
+  for (let k = 0; k < 6; k++) { const big = draw(c, c.width * 2, c.height * 2); free(c); c = big; }
+  const x = c.getContext("2d");
+  x.globalCompositeOperation = "source-atop"; x.fillStyle = "rgba(0,0,0,.57)"; x.fillRect(0, 0, c.width, c.height);
+  return c;
+}
+async function preparePic(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(r.status);
+  const blob = await r.blob(), src = URL.createObjectURL(blob);
+  let im;
+  try {
+    im = await new Promise((done, fail) => { const m = new Image(); m.onload = () => done(m); m.onerror = fail; m.src = src; });
+    // The <img> only tells us the size. createImageBitmap shrinks while decoding and can be closed at once;
+    // drawing the <img> instead (the fallback) leaves the full-size original in the browser's cache.
+    const k = Math.min(1, MAX_PX / Math.max(im.naturalWidth, im.naturalHeight));
+    const w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
+    let bmp = null;
+    try { bmp = await createImageBitmap(blob, { resizeWidth: w, resizeHeight: h, resizeQuality: "high" }); } catch (_) {}
+    const small = draw(bmp || im, w, h);
+    bmp?.close();
+    const look = classify(small);
+    const wash = await toURL(washOf(small), "image/png");
+    const blend = look.mode.includes("is-blend") ? draw(small, small.width, small.height, IVORY) : null;
+    const type = blob.type === "image/jpeg" ? "image/jpeg" : "image/png";
+    return { ...look, wash, src: await toURL(small, type), blend: blend && await toURL(blend, "image/png") };
+  } finally { if (im) im.src = ""; URL.revokeObjectURL(src); }
+}
+function pic(url) {
+  if (!PICS.has(url)) PICS.set(url, preparePic(url).catch((err) => {
+    console.warn("image not prepared; using the original", url, err);
+    PICS.delete(url); // try again next time
+    return { mode: "is-photo", src: url };
   }));
-  return LOOKS.get(url);
+  return PICS.get(url);
 }
 function classify(im) {
   const N = 48, c = document.createElement("canvas");
@@ -406,9 +446,11 @@ function classify(im) {
   return { mode: partial ? "is-logo is-bleed" : "is-logo", bg: `rgb(${med.join(",")})` };
 }
 function dressImages(root) {
-  root.querySelectorAll(".pk-img[data-src]").forEach((el) => look(el.dataset.src).then((r) => {
-    el.className = `pk-img ${r.mode}`;
-    if (r.bg) el.style.backgroundColor = r.bg;
+  root.querySelectorAll("img[data-pic]").forEach((img) => pic(img.dataset.pic).then((r) => {
+    const box = img.parentElement, wash = box.querySelector(".wash"), perk = box.classList.contains("pk-img");
+    if (perk) { box.className = `pk-img ${r.mode}`; if (r.bg) box.style.backgroundColor = r.bg; }
+    if (r.wash && (!perk || r.mode === "is-photo")) wash.style.backgroundImage = `url("${r.wash}")`; else wash.remove();
+    img.src = (perk && r.blend) || r.src;
   }));
 }
 
@@ -441,7 +483,7 @@ function perksHTML(page) {
     <div class="pk-grid" style="--cols:${Math.max(page.length, 3)}">${page.map((b) => `
       <div class="pk">
         ${b.image
-          ? `<div class="pk-img" data-src="${esc(b.image)}"><div class="wash" style="background-image:url('${esc(b.image)}')"></div><img src="${esc(b.image)}" alt=""></div>`
+          ? `<div class="pk-img"><div class="wash"></div><img data-pic="${esc(b.image)}" alt=""></div>`
           : `<div class="pk-img mono">${initial(b.name)}</div>`}
         <div class="pk-body">
           <div class="pk-cat">${b.category ? esc(b.category) : "&nbsp;"}</div>
@@ -536,9 +578,17 @@ function agendaMove(idx, animate) {
 // Late font loads or a resize change row heights: re-align on the featured row without animating.
 new ResizeObserver(() => { if (agendaCur >= 0) agendaMove(agendaCur, false); }).observe(agendaEl);
 
-function preload() {
-  EVENTS.forEach((e) => { if (e.image) new Image().src = e.image; });
-  PERKS.forEach((b) => { if (b.image) { new Image().src = b.image; look(b.image); } });
+// Prepare images one at a time, in the background, and let go of the ones no longer on the board.
+let preloading = false;
+async function preload() {
+  const urls = [...EVENTS, ...PERKS].map((x) => x.image).filter(Boolean), keep = new Set(urls);
+  for (const [url, p] of PICS) if (!keep.has(url)) {
+    PICS.delete(url);
+    p.then((r) => setTimeout(() => [r.src, r.wash, r.blend].forEach((u) => u?.startsWith("blob:") && URL.revokeObjectURL(u)), SLIDE_MS * 2));
+  }
+  if (preloading) return;
+  preloading = true;
+  try { for (const url of urls) await pic(url); } finally { preloading = false; }
 }
 
 async function refresh() {
@@ -586,8 +636,8 @@ function show(step = 1) {
   wide.parentElement.classList.toggle("perks-on", isPerks);
   host.insertAdjacentHTML("beforeend", isPerks ? perksHTML(pages[item.p]) : slideHTML(list[item.k]));
   const el = host.lastElementChild;
-  if (isPerks) { dressImages(el); fitPerks(el); }
-  if (!isPerks) fit(el);
+  dressImages(el);
+  if (isPerks) fitPerks(el); else fit(el);
   // Retire every other slide: the newest one fades out, anything older goes now. Don't rely on
   // requestAnimationFrame here: hidden tabs and sleeping TVs pause it, and slides would pile up.
   const others = [...document.querySelectorAll(".stage .slide, .wide .slide")].filter((s) => s !== el);
@@ -612,6 +662,24 @@ function show(step = 1) {
   rail.classList.remove("run"); void rail.offsetWidth; rail.classList.add("run");
   timer = setTimeout(show, SLIDE_MS);
 }
+
+// Watchdog: if the screen stops being painted while the page's timers still run, reload. (A page can't
+// rescue itself if the whole browser hangs.) At most every 30 minutes, and only if the site is reachable.
+let painted = Date.now(), checked = Date.now();
+(function beat() { painted = Date.now(); setTimeout(() => requestAnimationFrame(beat), 1000); })();
+document.addEventListener("visibilitychange", () => { painted = Date.now(); });
+setInterval(async () => {
+  const now = Date.now(), gap = now - checked;
+  checked = now;
+  if (gap > 30e3) { painted = now; return; } // the TV was asleep
+  if (document.visibilityState !== "visible" || now - painted < 45e3) return;
+  try {
+    if (now - (+localStorage.getItem("empire-watchdog") || 0) < 30 * 60e3) return;
+    if (!(await fetch(location.pathname, { cache: "no-store" })).ok) return;
+    localStorage.setItem("empire-watchdog", now);
+    location.reload();
+  } catch (_) {}
+}, 10e3);
 
 function tick() { document.getElementById("clock").textContent = fClock.format(new Date()); }
 tick(); setInterval(tick, 15000);
